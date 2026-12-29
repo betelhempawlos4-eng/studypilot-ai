@@ -1,0 +1,106 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Dashboard | StudyPilot AI{% endblock %}
+
+{% block content %}
+
+<section style="background:linear-gradient(120deg,#6550e8,#9b77ff);padding:38px;border-radius:22px;color:white;margin-bottom:30px;position:relative;overflow:hidden;">
+    <div style="position:relative;z-index:1;">
+        <p style="font-size:12px;letter-spacing:2px;opacity:.8;">YOUR LEARNING JOURNEY</p>
+        <h1 style="font-family:'Outfit',sans-serif;font-size:34px;margin:12px 0;">
+            Welcome back, {{ user.username }}! 👋
+        </h1>
+        <p style="max-width:500px;line-height:1.8;opacity:.9;">
+            Every new concept brings you one step closer to your goals.
+            Let's make today a productive learning day.
+        </p>
+        <a href="{% url 'upload_material' %}" class="btn" style="background:white;color:#7457f5;margin-top:22px;">
+            <i class="fa-solid fa-plus"></i>&nbsp; Add Study Material
+        </a>
+    </div>
+</section>
+
+<div class="page-header">
+    <div>
+        <h1>Your Overview</h1>
+        <p>Here's what's happening in your learning workspace.</p>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <span>📚</span>
+        <h2>{{ materials_count }}</h2>
+        <p>Study Materials</p>
+    </div>
+
+    <div class="stat-card">
+        <span>🧠</span>
+        <h2>{{ flashcards_count }}</h2>
+        <p>Flashcards Created</p>
+    </div>
+
+    <div class="stat-card">
+        <span>🎯</span>
+        <h2>{{ quizzes_count }}</h2>
+        <p>Quizzes Completed</p>
+    </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1.5fr 1fr;gap:22px;">
+
+    <div class="content-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+            <h2 style="margin:0;">Recent Materials</h2>
+            <a href="{% url 'library' %}" style="color:#7457f5;font-size:12px;font-weight:700;">View Library →</a>
+        </div>
+
+        {% if recent_materials %}
+            {% for material in recent_materials %}
+            <div class="task-item">
+                <div>
+                    <h3>📘 {{ material.title }}</h3>
+                    <small>{{ material.uploaded_at|date:"M d, Y" }}</small>
+                </div>
+                <a href="{% url 'summaries' %}" class="btn btn-secondary">Summarize</a>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <div style="font-size:40px;">📚</div>
+                <h3>Your library is waiting</h3>
+                <p>Upload your first study material to get started.</p>
+                <a href="{% url 'upload_material' %}" class="btn btn-primary">Upload Notes</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="content-card">
+        <h2>Quick Actions</h2>
+
+        <div style="display:grid;gap:13px;">
+            <a href="{% url 'upload_material' %}" class="btn btn-secondary">
+                <i class="fa-solid fa-cloud-arrow-up"></i>&nbsp; Upload Notes
+            </a>
+
+            <a href="{% url 'summaries' %}" class="btn btn-secondary">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>&nbsp; Create Summary
+            </a>
+
+            <a href="{% url 'flashcards' %}" class="btn btn-secondary">
+                <i class="fa-solid fa-layer-group"></i>&nbsp; Practice Flashcards
+            </a>
+
+            <a href="{% url 'quizzes' %}" class="btn btn-secondary">
+                <i class="fa-solid fa-circle-question"></i>&nbsp; Take a Quiz
+            </a>
+
+            <a href="{% url 'planner' %}" class="btn btn-secondary">
+                <i class="fa-solid fa-calendar-check"></i>&nbsp; Plan Your Studies
+            </a>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

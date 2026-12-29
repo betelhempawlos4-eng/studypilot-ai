@@ -1,0 +1,81 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}My Progress | StudyPilot AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>My Learning Progress</h1>
+        <p>See your achievements and monitor your learning journey.</p>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <span>??</span>
+        <h2>{{ total_quizzes }}</h2>
+        <p>Quizzes Completed</p>
+    </div>
+
+    <div class="stat-card">
+        <span>??</span>
+        <h2>{{ percentage }}%</h2>
+        <p>Quiz Accuracy</p>
+    </div>
+
+    <div class="stat-card">
+        <span>??</span>
+        <h2>{{ total_minutes }}</h2>
+        <p>Study Minutes</p>
+    </div>
+</div>
+
+<div class="content-card">
+    <h2>Quiz History</h2>
+
+    {% if attempts %}
+        <div class="task-list">
+            {% for attempt in attempts %}
+                <div class="task-item">
+                    <div>
+                        <h3>Practice Quiz</h3>
+                        <p>Score: {{ attempt.score }} / {{ attempt.total_questions }}</p>
+                        <small>{{ attempt.completed_at|date:"M d, Y · H:i" }}</small>
+                    </div>
+                    <strong>
+                        {% widthratio attempt.score attempt.total_questions 100 %}%
+                    </strong>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div style="font-size: 42px;">??</div>
+            <h3>No quiz history yet</h3>
+            <p>Complete your first practice quiz to start tracking your progress.</p>
+            <a href="{% url 'quizzes' %}" class="btn btn-primary">
+                Take a Quiz
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<div class="content-card">
+    <h2>Study Sessions</h2>
+
+    {% if sessions %}
+        {% for session in sessions %}
+            <div class="task-item">
+                <div>
+                    <h3>{{ session.subject|default:"Study Session" }}</h3>
+                    <small>{{ session.completed_at|date:"M d, Y · H:i" }}</small>
+                </div>
+                <strong>{{ session.duration_minutes }} minutes</strong>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No study sessions recorded yet.</p>
+    {% endif %}
+</div>
+{% endblock %}
+

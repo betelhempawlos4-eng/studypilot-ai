@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}My Library | StudyPilot AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>My Study Library</h1>
+        <p>All your learning materials in one organized place.</p>
+    </div>
+    <a href="{% url 'upload_material' %}" class="btn btn-primary">
+        + Add Material
+    </a>
+</div>
+
+<div class="content-card">
+    {% if materials %}
+        <div class="material-grid">
+            {% for material in materials %}
+                <div class="material-card">
+                    <div class="material-icon">??</div>
+                    <h3>{{ material.title }}</h3>
+                    <p>{{ material.content|truncatewords:25 }}</p>
+                    <small>Added {{ material.uploaded_at|date:"M d, Y" }}</small>
+
+                    <div class="material-actions">
+                        <a href="{% url 'summaries' %}" class="btn btn-secondary">
+                            Generate Summary
+                        </a>
+                        <a href="{% url 'flashcards' %}" class="btn btn-secondary">
+                            Create Flashcards
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div style="font-size: 48px;">??</div>
+            <h2>Your library is empty</h2>
+            <p>Upload your first study material to get started.</p>
+            <a href="{% url 'upload_material' %}" class="btn btn-primary">
+                Upload Study Material
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

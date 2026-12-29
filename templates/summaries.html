@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Summaries | StudyPilot AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Study Summaries</h1>
+        <p>Turn lengthy study notes into shorter revision materials.</p>
+    </div>
+</div>
+
+<div class="content-card">
+    <h2>Generate a Summary</h2>
+
+    {% if materials %}
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="material">Choose Study Material</label>
+            <select name="material" id="material" required>
+                <option value="">Select your material</option>
+                {% for material in materials %}
+                    <option value="{{ material.id }}">
+                        {{ material.title }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Generate Summary
+        </button>
+    </form>
+    {% else %}
+        <p>You haven't uploaded any study materials yet.</p>
+        <a href="{% url 'upload_material' %}" class="btn btn-primary">
+            Upload Material
+        </a>
+    {% endif %}
+</div>
+
+<div class="content-card">
+    <h2>Your Generated Summaries</h2>
+
+    {% if summaries %}
+        {% for summary in summaries %}
+            <div class="summary-card">
+                <h3>{{ summary.title }}</h3>
+                <small>{{ summary.created_at|date:"M d, Y - H:i" }}</small>
+                <div class="summary-content">
+                    {{ summary.content|linebreaks }}
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <div style="font-size: 42px;">?</div>
+            <h3>No summaries yet</h3>
+            <p>Your generated summaries will appear here.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

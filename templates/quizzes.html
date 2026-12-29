@@ -1,0 +1,102 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Practice Quizzes | StudyPilot AI{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Knowledge Check</h1>
+        <p>Challenge yourself and measure what you have learned.</p>
+    </div>
+</div>
+
+{% if questions %}
+
+<div class="content-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+            <h2>Your Practice Session</h2>
+            <p>Select one answer for every question.</p>
+        </div>
+        <span class="btn btn-secondary">{{ questions|length }} Questions</span>
+    </div>
+
+    <form method="POST" id="quizForm">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="submit">
+
+        {% for question in questions %}
+        <input type="hidden" name="question_ids" value="{{ question.id }}">
+
+        <div class="quiz-question" style="padding:24px;margin:24px 0;border-radius:14px;background:rgba(128,100,232,.06);">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-weight:700;color:#8064e8;">QUESTION {{ forloop.counter }}</span>
+                <span style="font-size:13px;">1 point</span>
+            </div>
+
+            <h3 style="margin:18px 0;">{{ question.question|linebreaksbr }}</h3>
+
+            <div class="quiz-options">
+                {% for option in question.options %}
+                <label class="quiz-option" style="display:flex;align-items:center;gap:12px;padding:14px;margin:10px 0;border:1px solid rgba(128,100,232,.2);border-radius:10px;cursor:pointer;">
+                    <input
+                        type="radio"
+                        name="answer_{{ question.id }}"
+                        value="{{ option }}"
+                        required
+                    >
+                    <span>{{ option }}</span>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:15px;">
+            Submit My Answers
+        </button>
+    </form>
+</div>
+
+{% else %}
+
+<div class="content-card">
+    <div style="text-align:center;padding:25px 10px;">
+        <h2>Ready to test your knowledge?</h2>
+        <p>Choose your study material and create a practice quiz.</p>
+    </div>
+
+    {% if materials %}
+    <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="generate">
+
+        <div class="form-group">
+            <label for="material">Choose Study Material</label>
+            <select name="material" id="material" required>
+                <option value="">Select your material</option>
+                {% for material in materials %}
+                <option value="{{ material.id }}">{{ material.title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:15px;">
+            Generate Practice Quiz
+        </button>
+    </form>
+    {% else %}
+    <div class="empty-state">
+        <h3>Your library is empty</h3>
+        <p>Upload study material before generating a quiz.</p>
+        <a href="{% url 'upload_material' %}" class="btn btn-primary">
+            Upload Material
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+{% endif %}
+
+{% endblock %}

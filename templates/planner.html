@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Study Planner | StudyPilot AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>My Study Planner</h1>
+        <p>Organize your learning goals and stay on track.</p>
+    </div>
+</div>
+
+<div class="content-card">
+    <h2>Create a Study Task</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add">
+
+        <div class="form-group">
+            <label for="title">Task Title</label>
+            <input type="text" id="title" name="title"
+                   placeholder="e.g. Revise Biology Chapter 3" required>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="3"
+                      placeholder="What do you need to study?"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="due_date">Due Date</label>
+            <input type="date" id="due_date" name="due_date">
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            + Add Study Task
+        </button>
+    </form>
+</div>
+
+<div class="content-card">
+    <h2>Your Tasks</h2>
+
+    {% if tasks %}
+        <div class="task-list">
+            {% for task in tasks %}
+                <div class="task-item">
+                    <div class="task-information">
+                        <h3>
+                            {% if task.completed %}
+                                <s>{{ task.title }}</s>
+                            {% else %}
+                                {{ task.title }}
+                            {% endif %}
+                        </h3>
+
+                        {% if task.description %}
+                            <p>{{ task.description }}</p>
+                        {% endif %}
+
+                        {% if task.due_date %}
+                            <small>Due: {{ task.due_date|date:"M d, Y" }}</small>
+                        {% endif %}
+
+                        <span class="task-status">
+                            {% if task.completed %}
+                                Completed
+                            {% else %}
+                                In progress
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="task-actions">
+                        <form method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="complete">
+                            <input type="hidden" name="task_id" value="{{ task.id }}">
+
+                            <button type="submit" class="btn btn-secondary">
+                                {% if task.completed %}Undo{% else %}Complete{% endif %}
+                            </button>
+                        </form>
+
+                        <form method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="task_id" value="{{ task.id }}">
+
+                            <button type="submit" class="btn btn-danger">
+                                Delete
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div style="font-size: 42px;">??</div>
+            <h3>No study tasks yet</h3>
+            <p>Add your first task and start organizing your studies.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
